@@ -1,17 +1,14 @@
 # This is the configuration file for loco-pipe.
 # Please read it through and make edits when needed.
-# Importantly, please copy this file to the "config" folder in your project base directory,
-# and make your edits there rather in the "loco-pipe" directory. 
-
 
 # =======================================================================================================================
 #         Decide which analyses you want to include
 # =======================================================================================================================
 # -----------------------------------------------------------------------------------------------------------------------
 # Here, you can select which analyses you would like to include in the pipeline. 
-# Note that if you do not have a grouping variable to run the population-level (or "local") analyses with, make sure the
-# following "to_include" switches are turned "false": run_pcangsd_local, run_ohana_local, get_maf, get_fst, and get_theta.
-# Also, if you turn a downstream analysis to "true"", all its dependencies will run even if they are turned to "false".
+# If you do not have a grouping variable to run the population-level (or "local") analyses with, set these to false:
+# run_pcangsd_local, run_ohana_local, get_maf, get_fst, and get_theta.
+# If you turn a downstream analysis to "true"", all its dependencies will run even if they are turned to "false".
 # -----------------------------------------------------------------------------------------------------------------------
 run:
 
@@ -191,9 +188,8 @@ subset_snp_list_global:
   # The SNPs subsetting is done by choosing 1 SNP out of every n number of SNPs.
   # If n = 100, we are picking the first SNP out of every 100 SNPs along the genome. 
   # The larger "n" is, the fewer SNPs are retained in the subsetted list.
-  # Note that since toyfish is already heavily subsetted, we are using a small number here.
   # You will likely need to enter a much larger number when using a real dataset.
-  n: 3
+  n: 100
 
 # -----------------------------------------------------------------------------------------------------------------------
 # The following parameters are similar to the ones above, but are used to thin the SNP list and 
@@ -204,9 +200,8 @@ subset_snp_list_local:
   # The SNPs subsetting is done by choosing 1 SNP out of every n number of SNPs.
   # If n = 100, we are picking the first SNP out of the 100 continuous SNPs.
   # The larger "n" is, the fewer SNPs are retained in the subsetted list.
-  # Note that since toyfish is already heavily subsetted, we are using a small number here.
   # You will likely need to enter a much larger number when using a real dataset.
-  n: 3
+  n: 100
 
 # -----------------------------------------------------------------------------------------------------------------------
 # The following parameters are needed by the "run_ohana_global" rule in the "run_ohana.smk" file that 
@@ -313,7 +308,6 @@ get_theta:
 lostruct:
 
   # Number of SNPs in each window.
-  # Note that since toyfish is already heavily subsetted, we are using a small number here.
   # You will likely need to enter a much larger number when using a real dataset.
   # The highest number of windows this pipeline can handle is 46340, so it's important to use a SNP window size that 
   # results in fewer (ideally a lot fewer) than 46340 windows in total across the genome.
