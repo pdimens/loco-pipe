@@ -109,7 +109,7 @@ def init(output, reference, samples, simple, hpc):
         checklist.append(f"• curate \033[92m{prjContigs}\033[0m so it has <100 contigs")
 
 
-    ## ----- Setup samples.tsv with sample names and BAM files ------------
+    ## ----- Setup project.samples with sample names and BAM files ------------
     with open(os.path.join(workdir, "project.samples"), 'w') as tb:
         tb.write("sample_name\tbam\tpopulation\n")
         for i in list(chain.from_iterable(samples)):
@@ -151,4 +151,5 @@ def start(directory, threads, dry):
     try:
         subprocess.run(cmd)
     except KeyboardInterrupt:
+        print("Terminating loco-pipe...")
         pass
