@@ -3,7 +3,7 @@ rule get_maf:
     input:
         ref= REFERENCE,
         fai= REFERENCE+".fai",
-        bamlist="workflow/{population}_" + BAMLIST,
+        bamlist="bamlists/{population}.list",
         site_list="angsd/snp_calling_global/{chr}.snp_list"
     output:
         expand("angsd/get_maf/{{population}}.{{chr}}.{ext}",

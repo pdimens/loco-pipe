@@ -1,51 +1,39 @@
-import pandas as pd
-
-def extract_bam_column_to_txt(input_tsv_file, output_basedir, separator, filename):
-    # Read the TSV file into a DataFrame
-    df = pd.read_csv(input_tsv_file, sep=separator)
-    
-    # Access the 'bam' column
-    bam_column = df['bam']
-    
-    # Write the 'bam' column to a text file
-    with open(output_basedir + "/workflow/" +  filename, 'w') as txt_file:
-        for value in bam_column:
-            txt_file.write(str(value) + '\n')
-
-def extract_each_bam_column_to_txt(input_tsv_file, separator, Groupings, base_dir, filename):
-    df = pd.read_csv(input_tsv_file, sep=separator)
-    for i in pd.unique(pd.Series(df[Groupings])):
-        new_df = df[df[Groupings]==i]["bam"]
-        with open(base_dir + "/workflow/" + i + "_" + filename, "w") as txt_file:
-            for each_row in new_df:
-                txt_file.write( str(each_row) + '\n')
-                
 # This rule is to create a global bamlist from the sample table. (By "global", we mean every sample listed in the sample table is being included) 
 rule get_bamlist_global:
   input: 
     tsv_file = SAMPLE_TABLE_PATH
   output: 
-    "workflow/" + BAMLIST
+    outfile = "bamlists/all.list"
   params:
-    filename = BAMLIST,
     basedir = BASEDIR
   run:
-    extract_bam_column_to_txt(input.tsv_file, params.basedir, "\t", params.filename)
+    import pandas as pd
+    # Read the TSV file into a DataFrame
+    df = pd.read_csv(input.tsv_file, sep='\t')
+        # Access the 'bam' column
+    bam_column = df['bam']
+    # Write the 'bam' column to a text file
+    with open(output.outfile, 'w') as txt_file:
+        for value in bam_column:
+            txt_file.write(str(value) + '\n')
 
 # This rule is to create a bamlist per population from the sample table. (By "local", we mean that we separate samples by population) 
 rule get_bamlist_local:
   input: 
-    tsv_file = SAMPLE_TABLE_PATH,
+    tsv_file = SAMPLE_TABLE_PATH
   params:
     basedir = BASEDIR,
-    grouping = POP_L1_COLNAME,
-    filename = BAMLIST
+    grouping = POP_L1_COLNAME
   output:
-    expand("workflow/{population}_"+ BAMLIST, population = POP_L1)
+    expand("bamlists/{population}.list", population = POP_L1)
   run:
-    extract_each_bam_column_to_txt(input.tsv_file, "\t", params.grouping, params.basedir, params.filename)
-
-# This rule uses samtools inside a conda environment to index the all the input bam files. 
+    import pandas as pd
+    df = pd.read_csv(input.tsv_file, sep='\t')
+    for i in pd.unique(pd.Series(df[params.grouping])):
+        new_df = df[df[params.grouping]==i]["bam"]
+        with open(f"bamlists/{i}.list", "w") as txt_file:
+            for each_row in new_df:
+                txt_file.write( str(each_row) + '\n')
 
 rule index_bam:
   input: 

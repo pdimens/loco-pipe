@@ -12,7 +12,7 @@ rule get_depth_global:
     input:
         ref = REFERENCE,
         fai = REFERENCE + ".fai",
-        bamlist = "workflow/" + BAMLIST,
+        bamlist = "bamlists/all.list",
         bai = get_input_bai(ALL_BAMS),
     output:
         expand("angsd/get_depth_global/{{chr}}.{ext}",

@@ -30,10 +30,6 @@ BAM_DICT     = SAMPLE_TABLE.set_index('sample_name')['bam'].to_dict()
 POP_L1_COL   = SAMPLE_TABLE[POP_L1_COLNAME]
 POP_L1       = POP_L1_COL.unique()
 
-############ Other variables #####################
-
-BAMLIST = "bamlist.txt"
-
 ############### Rule orders ######################
 
 wildcard_constraints:
@@ -64,8 +60,8 @@ for i in range(len(POP_L1)):
 rule all:
     input:
         ## bamlists
-        expand("workflow/{bamlist}", bamlist = BAMLIST),
-        expand("workflow/{population}_{bamlist}", population = POP_L1, bamlist=BAMLIST),
+        'bamlists/all.list',
+        expand("bamlists/{population}.list", population = POP_L1),
         
         ## bam indices
         expand("{bam}.bai", bam=ALL_BAMS),

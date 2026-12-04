@@ -4,7 +4,7 @@ rule get_theta:
     input:
         ref=REFERENCE,
         fai=REFERENCE+".fai",
-        bamlist="workflow/{population}_" + BAMLIST,
+        bamlist="bamlists/{population}.list",
         site_list="angsd/get_depth_global/{chr}.site_list",
     output:
         expand("angsd/get_theta/{{population}}.{{chr}}.{ext}",

@@ -41,12 +41,7 @@ vignettes/*.pdf
 
 # Project specific files
 loco-pipe.Rproj
-toyfish/angsd/*
-toyfish/pcangsd/*
-toyfish/ohana/*
-toyfish/lostruct/*
-toyfish/slurm-logs/*
-toyfish/.snakemake/*
+toyfish/
 *done
 *bamlist*
 *chr_list*# pixi environments

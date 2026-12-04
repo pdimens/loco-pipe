@@ -12,7 +12,7 @@ rule snp_calling_global:
     input:
         ref = REFERENCE,
         fai = REFERENCE + ".fai",
-        bamlist = "workflow/" + BAMLIST,
+        bamlist = "bamlists/all.list",
         bai = get_input_bai(ALL_BAMS),
         depth_filter = "angsd/get_depth_global/depth_filter.tsv"
     output:
