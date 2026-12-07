@@ -44,6 +44,7 @@ def init(output, reference, samples, simple, hpc):
         "directory": os.path.abspath(output),
         "rerun-incomplete": True,
         "show-failed-logs": True,
+        "nolock": True,
         "rerun-triggers": ["mtime", "params"],
         "quiet": "reason",
         "scheduler": "greedy",
