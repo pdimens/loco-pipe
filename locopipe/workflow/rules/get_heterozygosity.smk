@@ -16,10 +16,11 @@ rule get_heterozygosity:
         realsfs = "angsd/heterozygosity/{id}.sfs",
         done =touch("angsd/heterozygosity/{id}.done")
     params:
-        outdir = "angsd/heterozygosity",
-        gl_model = config["gl_model"],
-        minq = MINQ,
-        minmapq =MINMAPQ,
+        outdir =  lambda wc: f"-out angsd/heterozygosity/{wc.id}",
+        gl_model = "-GL "+ config["gl_model"],
+        minq = f"-minQ {MINQ}",
+        minmapq = f"-minmapq {MINMAPQ}",
+        static = "-doSaf 1 -remove_bads 1 -only_proper_pairs 1",
         dosaf_extra = config["get_heterozygosity"]["dosaf_extra"],
         ref_type = config["ref_type"],
         realsfs_extra = config["get_heterozygosity"]["realsfs_extra"],
@@ -34,21 +35,11 @@ rule get_heterozygosity:
         cd {params.outdir}
         
         ## Get saf file
-        angsd \
-        -i {input.bam} -anc {input.ref} -ref {input.ref} \
-        -out {params.outdir}/{wildcards.id} \
-        -doSaf 1 -GL {params.gl_model} \
-        -P {threads} \
-        -minQ {params.minq} -minmapq {params.minmapq} -sites {input.site_list}  -rf {input.chr_list} \
-        -remove_bads 1 -only_proper_pairs 1 \
-        {params.dosaf_extra} &> {log.dosaf}
+        angsd -P {threads} -i {input.bam} -anc {input.ref} -ref {input.ref} -sites {input.site_list}  -rf {input.chr_list} \
+            {params.outdir} {params.gl_model} {params.minq} {params.minmapq} {params.dosaf_extra} &> {log.dosaf}
         
         ## Get SFS from saf
-        realSFS \
-        {params.outdir}/{wildcards.id}.saf.idx \
-        -cores {threads} \
-        -fold {params.ref_type} \
-        {params.realsfs_extra} > {output.realsfs} 2> {log.realsfs}
+        realSFS {params.outdir}.saf.idx -cores {threads} -fold {params.ref_type} {params.realsfs_extra} > {output.realsfs} 2> {log.realsfs}
         '''
 
 rule plot_heterozygosity:
@@ -59,11 +50,11 @@ rule plot_heterozygosity:
         plot="figures/heterozygosity/heterozygosity.png",
         done=touch("figures/heterozygosity/heterozygosity.done"),
     params:
+        rscript=config["scriptdir"] + "/plot_heterozygosity.R",
         indir="angsd/heterozygosity",
         outdir="figures/heterozygosity",
         sample_table_path="workflow/" + config["sample_table"],
-        color_by=POP_L1_COLNAME,
-        rscript=config["scriptdir"] + "/plot_heterozygosity.R",
+        color_by=POP_L1_COLNAME
     threads: 1
     log: "angsd/heterozygosity/plot_heterozygosity.log"
     conda:
@@ -71,5 +62,5 @@ rule plot_heterozygosity:
     shell:
         '''
         mkdir -p {params.outdir}
-        Rscript --vanilla {params.rscript} {params.indir} {params.outdir} {params.sample_table_path} {params.color_by} &> {log}
+        Rscript --vanilla {params} &> {log}
         '''

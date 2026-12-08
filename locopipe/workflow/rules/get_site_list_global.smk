@@ -10,13 +10,13 @@ rule get_site_list_global:
         site_list = "angsd/get_depth_global/{chr}.site_list",
         site_list_idx = "angsd/get_depth_global/{chr}.site_list.idx"
     conda: "../envs/angsd.yaml"
+    message: "Generate an index file for the site list: {chr}"
     threads: 1
     shell:
         '''
         MINDP=`cat {input.depth_filter} | tail -n 1 | cut -f 1`
         MAXDP=`cat {input.depth_filter} | tail -n 1 | cut -f 2`
         zcat {input.pos} | awk -v min="$MINDP" -v max="$MAXDP" -F'\t' '$3>min && $3<max {{print $1"\t"$2}}' > {output.site_list}
-        # Generate an index file for the site list.
         angsd sites index {output.site_list} 
         '''
         

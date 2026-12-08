@@ -35,51 +35,31 @@ rule get_theta:
         -sites {input.site_list} -r {wildcards.chr} \
         -anc {input.ref} \
         -out {params.outbase} \
-        -doSaf 1 \
-        -doCounts 1 \
+        -doSaf 1 -doCounts 1 -remove_bads 1 -only_proper_pairs 1\
         -GL {params.gl_model} \
         -P {threads} \
         -minInd {params.minind} -setMinDepthInd {params.mindepthind} \
         -minQ {params.minq} -minMapQ {params.minmapq} \
-        -remove_bads 1 -only_proper_pairs 1\
         {params.dosaf_extra} 2> {log}
         
         ## Get SFS from saf
-        realSFS \
-        {params.outbase}.saf.idx \
-        -P {threads} \
-        -fold {params.ref_type} \
-        {params.realsfs_extra} \
-        > {params.outbase}.sfs 2>> {log}
+        realSFS {params.outbase}.saf.idx -P {threads} -fold {params.ref_type} {params.realsfs_extra} > {params.outbase}.sfs 2>> {log}
       
         ## Estimate theta
-        realSFS saf2theta \
-        {params.outbase}.saf.idx \
-        -outname {params.outbase} \
-        -sfs {params.outbase}.sfs \
-        -anc {input.ref} \
-        -P {threads} \
-        -fold {params.ref_type} \
-        2>> {log}
+        realSFS saf2theta {params.outbase}.saf.idx -outname {params.outbase} -sfs {params.outbase}.sfs \
+        -anc {input.ref} -P {threads} -fold {params.ref_type} 2>> {log}
         
         ## Print per-SNP theta
-        thetaStat print \
-        {params.outbase}.thetas.idx | \
-        gzip \
-        > {params.outbase}.thetas.tsv.gz 2>> {log}
+        thetaStat print {params.outbase}.thetas.idx | gzip > {params.outbase}.thetas.tsv.gz 2>> {log}
         
         ## Calculate per-chromosome average theta
-        thetaStat do_stat \
-        {params.outbase}.thetas.idx \
-        -outnames {params.outbase}.average_thetas 2>> {log}
+        thetaStat do_stat {params.outbase}.thetas.idx -outnames {params.outbase}.average_thetas 2>> {log}
         
         ## Calculate fixed window theta
-        thetaStat do_stat \
-        {params.outbase}.thetas.idx \
-        -win {params.window_size} -step {params.step_size} \
+        thetaStat do_stat {params.outbase}.thetas.idx -win {params.window_size} -step {params.step_size} \
         -outnames {params.outbase}.{params.window_size}window_{params.step_size}step.thetas 2>> {log}
- 
        '''
+
 # This rule generates a barplot for sfs distribution of each population.
 rule plot_sfs_distribution:
     input:
