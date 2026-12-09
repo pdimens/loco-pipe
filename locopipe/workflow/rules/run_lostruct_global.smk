@@ -165,7 +165,9 @@ rule pcangsd_with_lostruct_outliers_global:
         mkdir -p {params.outdir}
         rm -f {params.outdir}/*
         ## Iterate over each MDA axis
-        for FILE in {params.indir}/*.tsv; do
+        for FILE in {params.indir}/*.tsv; do        
+        ## Get saf file
+
         ## Assemble beagle files for each MDS axis
         PREFIX=${{FILE%%.tsv}}
         I=1
