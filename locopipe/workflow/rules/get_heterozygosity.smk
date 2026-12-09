@@ -16,7 +16,7 @@ rule get_heterozygosity:
         realsfs = "angsd/heterozygosity/{id}.sfs",
         done =touch("angsd/heterozygosity/{id}.done")
     params:
-        outdir =  lambda wc: f"-out angsd/heterozygosity/{wc.id}",
+        outdir =  lambda wc: f"angsd/heterozygosity/{wc.id}",
         gl_model = "-GL " + str(config["gl_model"]),
         minq = f"-minQ {MINQ}",
         minmapq = f"-minmapq {MINMAPQ}",
@@ -36,10 +36,10 @@ rule get_heterozygosity:
         
         ## Get saf file
         angsd -P {threads} -i {input.bam} -anc {input.ref} -ref {input.ref} -sites {input.site_list}  -rf {input.chr_list} \
-        {params.static} {params.outdir} {params.gl_model} {params.minq} {params.minmapq} {params.dosaf_extra} &> {log.dosaf}
+        {params.static} -out {params.outdir} {params.gl_model} {params.minq} {params.minmapq} {params.dosaf_extra} &> {log.dosaf}
         
         ## Get SFS from saf
-        realSFS {params.outdir}.saf.idx -cores {threads} -fold {params.ref_type} {params.realsfs_extra} > {output.realsfs} 2> {log.realsfs}
+        realSFS -out {params.outdir}.saf.idx -cores {threads} -fold {params.ref_type} {params.realsfs_extra} > {output.realsfs} 2> {log.realsfs}
         '''
 
 rule plot_heterozygosity:
