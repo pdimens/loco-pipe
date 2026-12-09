@@ -13,8 +13,9 @@ rule get_theta:
     threads: THREADS
     params:
         outdir="angsd/get_theta",
-        outbase="angsd/get_theta/{population}.{chr}",
-        gl_model=config["gl_model"],
+        outbase= lambda wc: "angsd/get_theta/{wc.population}.{wc.chr}",
+        gl_model=str(config["gl_model"]),
+        static="-doSaf 1 -doCounts 1 -remove_bads 1 -only_proper_pairs 1"
         minq=MINQ,
         minind = MININD,
         mindepthind = MINDEPTHIND,
@@ -35,7 +36,7 @@ rule get_theta:
         -sites {input.site_list} -r {wildcards.chr} \
         -anc {input.ref} \
         -out {params.outbase} \
-        -doSaf 1 -doCounts 1 -remove_bads 1 -only_proper_pairs 1\
+        {params.static} \
         -GL {params.gl_model} \
         -P {threads} \
         -minInd {params.minind} -setMinDepthInd {params.mindepthind} \

@@ -22,14 +22,15 @@ rule snp_calling_global:
     threads:
         8
     params:
-        outdir = "angsd/snp_calling_global",
-        gl_model = config["gl_model"],
-        minq = MINQ,
-        minmapq = MINMAPQ,
+        outprefix = lambda wc: "angsd/snp_calling_global/{wc.chr}",
+        gl_model = "-GL " + str(config["gl_model"]),
+        static= "-doGlf 2 -doMaf 1 -doMajorMinor 1 -doDepth 1 -doCounts 1 -maxDepth 100000 -dumpCounts 1 -doIBS 1 -makematrix 1 -doCov 1 -remove_bads 1 -only_proper_pairs 1",
+        minq = f"-minQ {MINQ}",
+        minmapq = f"-minMapQ {MINMAPQ}",
         minind_proportion = config["snp_calling_global"]["minind_proportion"],
-        mindepthind = MINDEPTHIND,
-        minmaf = MINMAF,
-        pval = config["snp_calling_global"]["pval"],
+        mindepthind = "-setMinDepthInd {MINDEPTHIND}",
+        minmaf = f"-minMaf {MINMAF}",
+        pval = "-SNP_pval " + str(config["snp_calling_global"]["pval"]),
         extra = config["snp_calling_global"]["extra"]
     log: "angsd/snp_calling_global/{chr}.log"
     conda: "../envs/angsd.yaml"
@@ -40,20 +41,11 @@ rule snp_calling_global:
         NIND=`cat {input.bamlist} | wc -l`
         MININD_PROPORTION={params.minind_proportion}
         MININD=`awk -v x="$NIND" -v y="$MININD_PROPORTION" 'BEGIN {{ z = int(x * y); print z }}'`
-        mkdir -p {params.outdir}
+        mkdir -p angsd/snp_calling_global/
         angsd \
-            -bam {input.bamlist} -ref {input.ref} \
-            -P {threads} \
-            -out {params.outdir}/{wildcards.chr} -r {wildcards.chr} \
-            -GL {params.gl_model} -doGlf 2 -doMaf 1 -doMajorMinor 1 \
-            -doDepth 1 -doCounts 1 -maxDepth 100000 -dumpCounts 1 \
-            -doIBS 1 -makematrix 1 -doCov 1 \
-            -setMinDepth $MINDP -setMaxDepth $MAXDP -minInd $MININD -setMinDepthInd {params.mindepthind} \
-            -SNP_pval {params.pval} -minMaf {params.minmaf} \
-            -minQ {params.minq} -minMapQ {params.minmapq} \
-            -remove_bads 1 -only_proper_pairs 1 \
-            {params.extra} 2> {log}
-        gunzip -c {params.outdir}/{wildcards.chr}.mafs.gz | cut -f 1,2,3,4 | tail -n +2 \
-        > {params.outdir}/{wildcards.chr}.snp_list
-        angsd sites index {params.outdir}/{wildcards.chr}.snp_list
+            -bam {input.bamlist} -ref {input.ref} -P {threads} -out {params.outprefix} -r {wildcards.chr} \
+            {params.gl_model} -setMinDepth $MINDP -setMaxDepth $MAXDP -minInd $MININD {params.mindepthind} \
+            {params.pval} {params.minmaf} {params.minq} {params.minmapq} {params.static} {params.extra} 2> {log}
+        gunzip -c {params.outprefix}.mafs.gz | cut -f 1,2,3,4 | tail -n +2 > {params.outprefix}.snp_list
+        angsd sites index {params.outprefix}.snp_list
         '''

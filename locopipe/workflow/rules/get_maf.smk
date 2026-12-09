@@ -13,7 +13,7 @@ rule get_maf:
         THREADS
     params:
         outdir = lambda wc: f"angsd/get_maf/{wc.population}.{wc.chr}",
-        gl_model ="-GL " + config["gl_model"],
+        gl_model ="-GL " + str(config["gl_model"]),
         minq = f"-minQ {MINQ}",
         minmapq = f"-minMapQ {MINMAPQ}",
         minind = f"-minInd {MININD}",

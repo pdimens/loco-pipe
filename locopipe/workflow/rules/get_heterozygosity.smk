@@ -17,7 +17,7 @@ rule get_heterozygosity:
         done =touch("angsd/heterozygosity/{id}.done")
     params:
         outdir =  lambda wc: f"-out angsd/heterozygosity/{wc.id}",
-        gl_model = "-GL "+ config["gl_model"],
+        gl_model = "-GL " + str(config["gl_model"]),
         minq = f"-minQ {MINQ}",
         minmapq = f"-minmapq {MINMAPQ}",
         static = "-doSaf 1 -remove_bads 1 -only_proper_pairs 1",
