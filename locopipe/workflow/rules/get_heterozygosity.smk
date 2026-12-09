@@ -31,9 +31,6 @@ rule get_heterozygosity:
     conda: "../envs/angsd.yaml"
     shell:
         '''
-        mkdir -p {params.outdir}
-        cd {params.outdir}
-        
         ## Get saf file
         angsd -P {threads} -i {input.bam} -anc {input.ref} -ref {input.ref} -sites {input.site_list}  -rf {input.chr_list} \
         {params.static} -out {params.outdir} {params.gl_model} {params.minq} {params.minmapq} {params.dosaf_extra} &> {log.dosaf}

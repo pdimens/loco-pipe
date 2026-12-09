@@ -41,18 +41,17 @@ rule pcangsd_in_windows_global:
         '''
         mkdir -p {params.outdir}
         rm -f {params.outdir}/{wildcards.chr}.*
-        cd  {params.indir}
-        for FILE in `ls {wildcards.chr}.w*.beagle.gz`; do
-        N_SNPS=`zcat $FILE | wc -l`
-        ## skip the last window in a chromosome if it has fewer than half of the SNPs in other windows
-        if [ $N_SNPS -gt $(({params.snp_window_size}/2)) ]; then
-        pcangsd \
-        --beagle $FILE \
-        --maf {params.minmaf} \
-        --threads {threads} \
-        --out {params.outdir}/${{FILE%%.beagle.gz}} \
-        &>> {log}
-        fi
+        for FILE in {params.indir}/{wildcards.chr}.w*.beagle.gz; do
+            N_SNPS=`zcat $FILE | wc -l`
+            ## skip the last window in a chromosome if it has fewer than half of the SNPs in other windows
+            if [ $N_SNPS -gt $(({params.snp_window_size}/2)) ]; then
+                pcangsd \
+                --beagle $FILE \
+                --maf {params.minmaf} \
+                --threads {threads} \
+                --out {params.outdir}/${{FILE%%.beagle.gz}} \
+                &>> {log}
+            fi
         done
         '''
 
@@ -71,16 +70,16 @@ rule summarize_pcangsd_for_lostruct_global:
         rscript=config["scriptdir"] + "/summarize_pcangsd_for_lostruct.R",
         pc=config["lostruct"]["pc"],
     threads: 8
-    log: "lostruct/global/summarize_pcangsd_for_lostruct/{chr}.log"
+    log:
+        "lostruct/global/summarize_pcangsd_for_lostruct/{chr}.log"
     conda:
-        "lostruct_lcpipe"  ## lostruct isn't available on conda. we'll need to set up a conda environment with lostruct beforehand
+        "../envs/lostruct.yaml" 
     shell:
         '''
         mkdir -p {params.outdir}
         rm -f {params.outdir}/{wildcards.chr}.*
-        cd  {params.cov_dir}
-        for FILE in `ls {wildcards.chr}.w*.cov`; do
-        Rscript --vanilla {params.rscript} ${{FILE%%.cov}} {wildcards.chr} {params.pc} {params.cov_dir} {params.beagle_dir} {params.outdir} &>> {log}
+        for FILE in {params.cov_dir}/{wildcards.chr}.w*.cov; do
+            Rscript --vanilla {params.rscript} ${{FILE%%.cov}} {wildcards.chr} {params.pc} {params.cov_dir} {params.beagle_dir} {params.outdir} &>> {log}
         done
         '''
 
@@ -103,9 +102,10 @@ rule lostruct_global:
         indir="lostruct/global/summarize_pcangsd_for_lostruct",
         outdir="lostruct/global/run_lostruct",
     threads: THREADS
-    log: "lostruct/global/run_lostruct/run_lostruct.log"
+    log:
+        "lostruct/global/run_lostruct/run_lostruct.log"
     conda:
-        "lostruct_lcpipe"  ## lostruct isn't available on conda. we'll need to set up a conda environment with lostruct beforehand
+        "../envs/lostruct.yaml" 
     shell:
         '''
         mkdir -p {params.outdir}
@@ -134,13 +134,13 @@ rule plot_lostruct_mds_global:
         fig_width=config["lostruct"]["fig_width"],
         fig_height=config["lostruct"]["fig_height"],
     threads: 4
-    log: "lostruct/global/plot_lostruct_mds/plot_lostruct_mds.log"
+    log:
+        "lostruct/global/plot_lostruct_mds/plot_lostruct_mds.log"
     conda:
-        "lostruct_lcpipe"  ## lostruct isn't available on conda. we'll need to set up a conda environment with lostruct beforehand
+        "../envs/lostruct.yaml" 
     shell:
         '''
-        mkdir -p {params.plot_dir}
-        mkdir -p {params.outdir}
+        mkdir -p {params.plot_dir} {params.outdir}
         rm -f {params.outdir}/*
         Rscript --vanilla {params.rscript} {params.chr_table_path} {params.indir} {params.outdir} {params.plot_dir} {params.k} {params.z_cutoff} {params.fig_width} {params.fig_height} &> {log}
         '''
@@ -164,19 +164,19 @@ rule pcangsd_with_lostruct_outliers_global:
         '''
         mkdir -p {params.outdir}
         rm -f {params.outdir}/*
-        cd  {params.indir}
         ## Iterate over each MDA axis
-        for FILE in `ls *.tsv`; do
+        for FILE in {params.indir}/*.tsv; do
         ## Assemble beagle files for each MDS axis
         PREFIX=${{FILE%%.tsv}}
         I=1
         ## Iterate over each window
         for WINDOW in `cut -f 1 $FILE`; do
-        if [ $I -eq 1 ] ; then
-            zcat {params.beagle_dir}/${{WINDOW}}.beagle.gz > {params.outdir}/${{PREFIX}}.beagle
-        else zcat {params.beagle_dir}/${{WINDOW}}.beagle.gz | tail -n +2 >> {params.outdir}/${{PREFIX}}.beagle
-        fi
-        I=$(( I + 1 ))
+            if [ $I -eq 1 ] ; then
+                zcat {params.beagle_dir}/${{WINDOW}}.beagle.gz > {params.outdir}/${{PREFIX}}.beagle
+            else
+                zcat {params.beagle_dir}/${{WINDOW}}.beagle.gz | tail -n +2 >> {params.outdir}/${{PREFIX}}.beagle
+            fi
+            I=$(( I + 1 ))
         done
         gzip {params.outdir}/${{PREFIX}}.beagle
         ## Run PCAngsd
@@ -211,7 +211,7 @@ rule plot_lostruct_outlier_pca_global:
     threads: 4
     log: "lostruct/global/plot_lostruct_outlier_pca/plot_lostruct_outlier_pca.log"
     conda:
-        "lostruct_lcpipe"  ## lostruct isn't available on conda. we'll need to set up a conda environment with lostruct beforehand
+        "../envs/lostruct.yaml" 
     shell:
         '''
         mkdir -p {params.outdir}
