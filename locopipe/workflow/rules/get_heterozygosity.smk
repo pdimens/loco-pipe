@@ -36,7 +36,7 @@ rule get_heterozygosity:
         
         ## Get saf file
         angsd -P {threads} -i {input.bam} -anc {input.ref} -ref {input.ref} -sites {input.site_list}  -rf {input.chr_list} \
-            {params.outdir} {params.gl_model} {params.minq} {params.minmapq} {params.dosaf_extra} &> {log.dosaf}
+        {params.static} {params.outdir} {params.gl_model} {params.minq} {params.minmapq} {params.dosaf_extra} &> {log.dosaf}
         
         ## Get SFS from saf
         realSFS {params.outdir}.saf.idx -cores {threads} -fold {params.ref_type} {params.realsfs_extra} > {output.realsfs} 2> {log.realsfs}
