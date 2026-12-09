@@ -39,7 +39,7 @@ rule get_heterozygosity:
         {params.static} -out {params.outdir} {params.gl_model} {params.minq} {params.minmapq} {params.dosaf_extra} &> {log.dosaf}
         
         ## Get SFS from saf
-        realSFS -out {params.outdir}.saf.idx -cores {threads} -fold {params.ref_type} {params.realsfs_extra} > {output.realsfs} 2> {log.realsfs}
+        realSFS {params.outdir}.saf.idx -cores {threads} -fold {params.ref_type} {params.realsfs_extra} > {output.realsfs} 2> {log.realsfs}
         '''
 
 rule plot_heterozygosity:
